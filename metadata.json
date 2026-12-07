@@ -1,0 +1,6 @@
+{
+  "name": "ToolBoxHub",
+  "description": "Free all-in-one utility toolkit for image processing, PDF tools, text utilities, calculators, QR code generation, developer tools, and AI writing assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
