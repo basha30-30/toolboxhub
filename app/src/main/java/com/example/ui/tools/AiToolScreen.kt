@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
@@ -98,7 +99,8 @@ fun AiToolScreen(
     val aiTools = remember { ToolRegistry.toolsInCategory(ToolCategory.AI) }
     val aiState by viewModel.aiUiState.collectAsStateWithLifecycle()
     val savedBackendEndpoint by viewModel.aiBackendEndpoint.collectAsStateWithLifecycle()
-    val isBackendConnected = savedBackendEndpoint.isNotBlank()
+    val isCustomBackendConnected = savedBackendEndpoint.isNotBlank()
+    val isBackendConnected = true
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -142,8 +144,14 @@ fun AiToolScreen(
     var includeHashtags by remember(toolId) { mutableStateOf(true) }
     var includeEmojis by remember(toolId) { mutableStateOf(true) }
     var openBackendSettings by remember(toolId) { mutableStateOf(false) }
+    var isSavingToCloud by remember(toolId) { mutableStateOf(false) }
 
-    val outputText = (aiState as? AiUiState.Success)?.response?.output.orEmpty()
+    val outputText = when (val state = aiState) {
+        is AiUiState.Streaming -> state.text
+        is AiUiState.Success -> state.response.output
+        else -> ""
+    }
+    val isBusy = aiState is AiUiState.Loading || aiState is AiUiState.Streaming
 
     val saveResultLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
@@ -222,8 +230,11 @@ fun AiToolScreen(
                     }
                 }
 
-                // Transparent API & usage-cost notice
-                AiFirebaseNoticeBanner(isConnected = isBackendConnected)
+                // Firebase AI Logic status notice
+                AiFirebaseNoticeBanner(
+                    isConnected = isBackendConnected,
+                    customBackendActive = isCustomBackendConnected,
+                )
 
                 // Optional Secure HTTPS Backend Configuration Card (never exposes API keys in client)
                 AiBackendConfigCard(
@@ -430,45 +441,49 @@ fun AiToolScreen(
                                 ),
                             )
                         },
-                        enabled = aiState !is AiUiState.Loading,
+                        enabled = !isBusy,
                         colors = ButtonDefaults.buttonColors(containerColor = tool.category.accentColor),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 50.dp)
                             .testTag("ai_generate_button"),
                     ) {
-                        if (aiState is AiUiState.Loading) {
+                        if (isBusy) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 color = Color.White,
                                 strokeWidth = 2.dp,
                             )
                             Spacer(Modifier.width(10.dp))
-                            Text("Calling Secure AI Backend…", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                text = if (aiState is AiUiState.Streaming) "Streaming Gemini Output…" else "Generating with Gemini…",
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         } else {
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = if (isBackendConnected) "Generate with AI" else "Generate with AI (Backend Required)",
+                                text = if (isCustomBackendConnected) "Generate via Custom Backend" else "Generate with Gemini AI",
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
                     }
                 }
 
-                // Always-visible AI Output Card with Copy, Clear & Save controls
+                // Always-visible AI Output Card with Copy, Clear, Save to Cloud & Export controls
                 ToolSectionCard(
                     title = "AI Output",
                     subtitle = when (val s = aiState) {
-                        is AiUiState.Success -> s.response.notice ?: "Generated via connected AI model."
-                        is AiUiState.Loading -> "Waiting for response from your secure HTTPS AI backend…"
-                        is AiUiState.BackendNotConfigured -> "No AI model connected — ToolBoxHub does not simulate AI results."
-                        is AiUiState.Error -> "Request could not be completed."
-                        AiUiState.Idle -> if (isBackendConnected) {
-                            "Ready • Output in $selectedLanguage will appear below."
+                        is AiUiState.Success -> s.response.notice ?: "Generated via Firebase AI Logic."
+                        is AiUiState.Streaming -> "Receiving live response from Gemini…"
+                        is AiUiState.Loading -> if (isCustomBackendConnected) {
+                            "Waiting for response from your custom HTTPS backend…"
                         } else {
-                            "Connect an optional secure HTTPS AI backend above to receive real AI output."
+                            "Sending request to Gemini via Firebase AI Logic…"
                         }
+                        is AiUiState.BackendNotConfigured -> "Configure an optional backend or clear the URL to use Firebase AI Logic."
+                        is AiUiState.Error -> "Request could not be completed."
+                        AiUiState.Idle -> "Ready • Output in $selectedLanguage will appear below."
                     },
                     trailing = {
                         TextButton(
@@ -590,7 +605,7 @@ fun AiToolScreen(
                                 ExportHelper.copyToClipboard(context, tool.title, outputText)
                                 scope.launch { snackbarHostState.showSnackbar("Copied AI output to clipboard.") }
                             },
-                            enabled = outputText.isNotBlank(),
+                            enabled = outputText.isNotBlank() && !isBusy,
                             modifier = Modifier
                                 .weight(1f)
                                 .defaultMinSize(minHeight = 48.dp)
@@ -607,7 +622,7 @@ fun AiToolScreen(
 
                         Button(
                             onClick = { saveResultLauncher.launch("${tool.id.routeId}.txt") },
-                            enabled = outputText.isNotBlank(),
+                            enabled = outputText.isNotBlank() && !isBusy,
                             colors = ButtonDefaults.buttonColors(containerColor = tool.category.accentColor),
                             modifier = Modifier
                                 .weight(1f)
@@ -621,6 +636,49 @@ fun AiToolScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text("Save .txt")
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            if (outputText.isBlank() || isSavingToCloud) return@OutlinedButton
+                            scope.launch {
+                                isSavingToCloud = true
+                                val label = primaryInput.trim().lineSequence().firstOrNull().orEmpty().take(72)
+                                    .ifBlank { tool.title }
+                                viewModel.saveResultToCloud(
+                                    tool = tool,
+                                    title = label,
+                                    content = outputText,
+                                ).onSuccess {
+                                    snackbarHostState.showSnackbar("Saved to your Cloud Workspace in Firestore.")
+                                }.onFailure { err ->
+                                    snackbarHostState.showSnackbar(err.localizedMessage ?: "Failed to save to cloud.")
+                                }
+                                isSavingToCloud = false
+                            }
+                        },
+                        enabled = outputText.isNotBlank() && !isBusy && !isSavingToCloud,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("ai_save_cloud_button"),
+                    ) {
+                        if (isSavingToCloud) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Saving to Cloud…")
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.CloudDone,
+                                contentDescription = "Save result to cloud",
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Save to Cloud Workspace")
                         }
                     }
                 }

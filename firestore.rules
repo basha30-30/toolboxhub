@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserWorkspaceProfile(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 100 &&
+        data.darkModeEnabled is bool &&
+        data.recentToolIds is list &&
+        data.recentToolIds.size() <= 12 &&
+        (data.recentToolIds.size() == 0 || (data.recentToolIds[0] is string && data.recentToolIds[0].size() <= 80)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedToolResult(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.toolRouteId is string &&
+        data.toolRouteId.size() >= 1 &&
+        data.toolRouteId.size() <= 80 &&
+        data.toolTitle is string &&
+        data.toolTitle.size() >= 1 &&
+        data.toolTitle.size() <= 100 &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 140 &&
+        data.content is string &&
+        data.content.size() >= 1 &&
+        data.content.size() <= 20000 &&
+        data.pinned is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'darkModeEnabled', 'recentToolIds', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'darkModeEnabled', 'recentToolIds', 'createdAt', 'updatedAt']) &&
+        isValidUserWorkspaceProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserWorkspaceProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['darkModeEnabled', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['recentToolIds', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'darkModeEnabled', 'recentToolIds', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /savedResults/{resultId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(resultId) &&
+          incoming().keys().hasAll(['userId', 'toolRouteId', 'toolTitle', 'title', 'content', 'pinned', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'toolRouteId', 'toolTitle', 'title', 'content', 'pinned', 'createdAt', 'updatedAt']) &&
+          isValidSavedToolResult(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(resultId) &&
+          isValidSavedToolResult(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().toolRouteId == existing().toolRouteId &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt'])
+          );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
+      }
+    }
+  }
+}

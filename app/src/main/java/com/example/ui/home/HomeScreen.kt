@@ -32,13 +32,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -56,12 +62,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.engine.ExportHelper
+import com.example.firebase.SavedToolResult
 import com.example.model.FaqItem
 import com.example.model.InfoPage
 import com.example.model.ToolCatalog
@@ -73,17 +82,22 @@ import com.example.ui.components.BrandLogoMark
 import com.example.ui.components.CategoryPillChip
 import com.example.ui.theme.BrandBlue
 import com.example.ui.theme.BrandPurple
+import com.example.ui.theme.ErrorRed
+import com.example.viewmodel.CloudUiState
 
 @Composable
 fun HomeScreen(
     searchQuery: String,
     recentTools: List<ToolMetadata>,
+    savedResultsState: CloudUiState<List<SavedToolResult>>,
     isDarkTheme: Boolean,
     onSearchChange: (String) -> Unit,
     onToggleTheme: () -> Unit,
     onOpenCategory: (ToolCategory) -> Unit,
     onOpenTool: (ToolId) -> Unit,
     onOpenInfo: (InfoPage) -> Unit,
+    onToggleSavedResultPin: (SavedToolResult) -> Unit,
+    onDeleteSavedResult: (String) -> Unit,
 ) {
     val searchResults = remember(searchQuery) { ToolRegistry.search(searchQuery) }
     val matchingCategories = remember(searchQuery) { ToolRegistry.searchCategories(searchQuery) }
@@ -209,7 +223,7 @@ fun HomeScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 SectionHeader(
                                     title = "Jump Back In",
-                                    subtitle = "Tools you recently opened on this device",
+                                    subtitle = "Synced across your signed-in devices",
                                     icon = Icons.Rounded.History,
                                 )
                                 LazyRow(
@@ -225,6 +239,15 @@ fun HomeScreen(
                                 }
                             }
                         }
+                    }
+
+                    // CLOUD SAVED RESULTS (Firestore real-time sync)
+                    item(key = "cloud_saved_results") {
+                        CloudSavedResultsSection(
+                            state = savedResultsState,
+                            onTogglePin = onToggleSavedResultPin,
+                            onDelete = onDeleteSavedResult,
+                        )
                     }
 
                     // POPULAR TOOLS
@@ -868,10 +891,194 @@ private fun ToolBoxFooter(
                 }
             }
             Text(
-                text = "© 2026 ToolBoxHub • All core processing runs locally on your device.",
+                text = "© 2026 ToolBoxHub • Cloud Workspace powered by Firebase & Gemini.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
+
+@Composable
+private fun CloudSavedResultsSection(
+    state: CloudUiState<List<SavedToolResult>>,
+    onTogglePin: (SavedToolResult) -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .testTag("cloud_saved_results_section"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.CloudDone,
+                contentDescription = null,
+                tint = BrandBlue,
+                modifier = Modifier.size(20.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Cloud Saved Workspace",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = "Private Firestore sync for your saved Gemini AI & tool outputs",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        when (state) {
+            CloudUiState.Loading -> {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Text(
+                            text = "Syncing your saved results from Firestore…",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            is CloudUiState.Error -> {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = ErrorRed.copy(alpha = 0.08f),
+                    border = BorderStroke(1.dp, ErrorRed.copy(alpha = 0.35f)),
+                ) {
+                    Text(
+                        text = state.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ErrorRed,
+                        modifier = Modifier.padding(14.dp),
+                    )
+                }
+            }
+
+            is CloudUiState.Success -> {
+                if (state.data.isEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Text(
+                            text = "No cloud items saved yet. Open any AI tool and tap \"Save to Cloud Workspace\" to sync outputs here.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        state.data.take(6).forEach { saved ->
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("saved_result_${saved.id}"),
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (saved.pinned) BrandBlue.copy(alpha = 0.45f)
+                                    else MaterialTheme.colorScheme.outlineVariant,
+                                ),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = saved.title,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = saved.toolTitle,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = BrandBlue,
+                                            )
+                                        }
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            IconButton(
+                                                onClick = { onTogglePin(saved) },
+                                                modifier = Modifier.defaultMinSize(48.dp, 48.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.PushPin,
+                                                    contentDescription = if (saved.pinned) "Unpin item" else "Pin item",
+                                                    tint = if (saved.pinned) BrandBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = { ExportHelper.copyToClipboard(context, saved.title, saved.content) },
+                                                modifier = Modifier.defaultMinSize(48.dp, 48.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ContentCopy,
+                                                    contentDescription = "Copy saved output",
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = { onDelete(saved.id) },
+                                                modifier = Modifier.defaultMinSize(48.dp, 48.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.DeleteOutline,
+                                                    contentDescription = "Delete saved output",
+                                                    tint = ErrorRed,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Text(
+                                        text = saved.content,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

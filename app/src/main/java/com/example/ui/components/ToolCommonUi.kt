@@ -407,7 +407,8 @@ fun PrivacyLocalBadge(modifier: Modifier = Modifier) {
 
 @Composable
 fun AiFirebaseNoticeBanner(
-    isConnected: Boolean = false,
+    isConnected: Boolean = true,
+    customBackendActive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val accent = if (isConnected) SuccessGreen else WarningAmber
@@ -424,25 +425,25 @@ fun AiFirebaseNoticeBanner(
         ) {
             Icon(
                 imageVector = if (isConnected) Icons.Rounded.CheckCircle else Icons.Rounded.Info,
-                contentDescription = "AI API and usage cost notice",
+                contentDescription = "Firebase AI status",
                 tint = accent,
                 modifier = Modifier.size(22.dp),
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = if (isConnected) {
-                        "Optional Secure AI Backend Connected"
-                    } else {
-                        "External AI API Required • Usage Costs May Apply"
+                    text = when {
+                        customBackendActive -> "Custom HTTPS AI Backend Connected"
+                        isConnected -> "Firebase AI Logic Ready • Powered by Gemini"
+                        else -> "External AI API Required • Usage Costs May Apply"
                     },
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = if (isConnected) {
-                        "Requests are sent over HTTPS to your configured backend endpoint so your AI model API keys stay strictly on your server. AI provider API usage costs depend on your backend provider. All local ToolBoxHub utilities remain free and unlimited with no registration."
-                    } else {
-                        "Real AI writing requires connecting an optional secure HTTPS backend API powered by an AI model, which may incur provider API usage costs. API keys are never stored in this app, and ToolBoxHub will never fake AI output. All non-AI tools stay 100% local, free, and unlimited."
+                    text = when {
+                        customBackendActive -> "Requests are routed over HTTPS to your custom backend endpoint. Clear the custom URL below to switch back to built-in Firebase AI Logic."
+                        isConnected -> "Live Gemini generation runs securely through Firebase AI Logic with App Check attestation and automatic model failover—no client API key needed. Save favorite outputs directly to your private Firestore workspace."
+                        else -> "Real AI writing requires connecting Firebase AI Logic or an optional HTTPS backend API."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

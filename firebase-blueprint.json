@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "UserWorkspaceProfile": {
+      "title": "UserWorkspaceProfile",
+      "description": "Synced workspace preferences and recent tool shortcuts for a signed-in ToolBoxHub user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the workspace header (1-100 chars)."
+        },
+        "darkModeEnabled": {
+          "type": "boolean",
+          "description": "Synced light/dark theme preference."
+        },
+        "recentToolIds": {
+          "type": "array",
+          "description": "Up to 12 recently used tool route IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "darkModeEnabled",
+        "recentToolIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedToolResult": {
+      "title": "SavedToolResult",
+      "description": "A user-saved tool output or AI writing result synced privately in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "toolRouteId": {
+          "type": "string",
+          "description": "Canonical ToolBoxHub tool routeId (1-80 chars)."
+        },
+        "toolTitle": {
+          "type": "string",
+          "description": "Human-readable name of the tool that produced the output (1-100 chars)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short label for the saved result (1-140 chars)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Saved text output content (1-20000 chars)."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the saved result is pinned to the top."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() upon creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": [
+        "userId",
+        "toolRouteId",
+        "toolTitle",
+        "title",
+        "content",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspaceProfile"
+      },
+      "description": "Per-user private workspace preferences and recently used tools."
+    },
+    "/users/{userId}/savedResults/{resultId}": {
+      "schema": {
+        "$ref": "#/entities/SavedToolResult"
+      },
+      "description": "Per-user private saved outputs from AI and utility tools."
+    }
+  }
+}

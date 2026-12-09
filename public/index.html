@@ -1,134 +1,344 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ToolBoxHub — 40 Fast, Privacy-First Everyday Tools</title>
-  <meta name="description" content="ToolBoxHub combines 40 image, PDF, text, calculator, QR code, developer, and optional AI utilities with on-device processing and zero sign-up.">
-  <link rel="stylesheet" href="/styles.css">
+  <title>ToolBoxHub — 40 Everyday Tools in One Workspace</title>
+  <meta name="description" content="ToolBoxHub brings 40 image, PDF, text, calculator, QR code, developer, and Gemini AI utilities together in one clean, responsive workspace.">
+  <link rel="stylesheet" href="./main.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("toolboxhub_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="./index.html" aria-label="ToolBoxHub Home">
         <span class="brand-mark" aria-hidden="true">TB</span>
         <span>ToolBoxHub</span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="active" href="/">Home</a>
-        <a href="/about.html">About</a>
-        <a href="/contact.html">Contact</a>
-        <a href="/privacy.html">Privacy Policy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/disclaimer.html">Disclaimer</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="active" href="./index.html">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="./about.html">About</a>
+        <a href="./contact.html">Contact</a>
+        <a href="./privacy.html">Privacy</a>
       </nav>
+
+      <div class="nav-actions">
+        <button
+          id="themeToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+        >
+          <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span class="theme-toggle-label" id="themeToggleLabel">Dark Mode</span>
+        </button>
+
+        <button
+          id="menuToggle"
+          class="icon-btn menu-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+
+    <nav id="mobileMenu" class="mobile-menu" aria-label="Mobile navigation">
+      <div class="mobile-menu-links">
+        <a class="active" href="./index.html">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="./about.html">About</a>
+        <a href="./contact.html">Contact</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./disclaimer.html">Disclaimer</a>
+      </div>
+    </nav>
   </header>
 
   <main>
     <section class="hero">
-      <div class="container">
-        <div class="hero-card">
-          <span class="badge">On-Device First • Zero Login • 40 Utilities</span>
-          <h1>All-in-One Utility Suite for Android Phones, Tablets &amp; Desktops</h1>
-          <p>
-            ToolBoxHub brings 40 practical everyday tools across 7 categories into one clean, adaptive Material 3 workspace.
-            Compress images, merge or split PDFs, generate custom QR codes, analyze text, run calculators, and format developer code privately on your device.
-          </p>
-          <div class="notice">
-            <strong>Platform Note:</strong> The interactive ToolBoxHub application is built as a native Android (Kotlin &amp; Jetpack Compose) app with responsive layouts for phones, tablets, and ChromeOS desktops. This public site provides the official catalog, policies, sitemap, and documentation for Cloudflare Pages and GitHub hosting.
+      <div class="container hero-content">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span>40 Utilities • 7 Categories • Privacy-First Design</span>
+        </div>
+
+        <h1 class="hero-title">
+          Every Everyday Tool,<br>
+          <span class="text-gradient">Ready in Seconds</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Compress images, merge PDFs, generate custom QR codes, format JSON, calculate percentages, and craft text with Gemini AI — all in one fast, distraction-free workspace.
+        </p>
+
+        <form id="heroSearchForm" class="search-shell" role="search">
+          <label for="toolSearchInput" class="sr-only">Search tools or categories</label>
+          <div class="search-box">
+            <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="toolSearchInput"
+              class="search-input"
+              type="search"
+              placeholder="Search 40 tools (e.g., Image Compressor, Merge PDF, QR, JSON)…"
+              autocomplete="off"
+            >
+            <button
+              id="searchClearBtn"
+              class="search-clear"
+              type="button"
+              aria-label="Clear search"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"></path>
+              </svg>
+            </button>
+            <button class="search-submit" type="submit">Search</button>
+          </div>
+        </form>
+
+        <div class="quick-filters" role="group" aria-label="Quick category filter">
+          <button class="filter-pill is-active" type="button" data-filter="all">All Categories</button>
+          <button class="filter-pill" type="button" data-filter="image">Image</button>
+          <button class="filter-pill" type="button" data-filter="pdf">PDF</button>
+          <button class="filter-pill" type="button" data-filter="text">Text</button>
+          <button class="filter-pill" type="button" data-filter="calculator">Calculators</button>
+          <button class="filter-pill" type="button" data-filter="qr">QR Code</button>
+          <button class="filter-pill" type="button" data-filter="developer">Developer</button>
+          <button class="filter-pill" type="button" data-filter="ai">AI Tools</button>
+        </div>
+
+        <div class="stats-strip" aria-label="Platform highlights">
+          <div class="stat-item">
+            <span class="stat-value">40</span>
+            <span class="stat-label">Built-In Tools</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">7</span>
+            <span class="stat-label">Tool Categories</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">On-Device</span>
+            <span class="stat-label">Local File Processing</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">Adaptive</span>
+            <span class="stat-label">Mobile, Tablet &amp; Desktop</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <section id="categories" class="categories-section">
       <div class="container">
-        <h2>7 Categories • 40 Built-In Tools</h2>
-        <div class="grid">
-          <article class="card">
-            <h3>Image Tools (5)</h3>
-            <p>Private on-device image compression, resizing, and format conversion with live previews and savings stats.</p>
-            <ul class="tool-list">
-              <li>Image Compressor</li>
-              <li>Image Resizer</li>
-              <li>JPG to PNG Converter</li>
-              <li>PNG to JPG Converter</li>
-              <li>Image to WebP Converter</li>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Explore All 7 Tool Categories</h2>
+            <p class="section-subtitle">Type in the search bar above or filter by category to find the exact utility you need.</p>
+          </div>
+          <span id="resultsCount" class="results-meta">Showing 7 of 7 categories</span>
+        </div>
+
+        <div id="categoryGrid" class="category-grid">
+          <!-- 1. Image Tools -->
+          <article class="category-card" data-category="image" data-keywords="image compressor resizer jpg png webp convert photo resize compress">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                  <circle cx="9" cy="9" r="2"></circle>
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                </svg>
+              </span>
+              <span class="tool-count">5 Tools</span>
+            </div>
+            <h3 class="card-title">Image Tools</h3>
+            <p class="card-desc">Compress, resize, and convert JPG, PNG, and WebP images privately with live previews and file-size savings.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">Image Compressor</li>
+              <li class="tool-chip">Image Resizer</li>
+              <li class="tool-chip">JPG to PNG Converter</li>
+              <li class="tool-chip">PNG to JPG Converter</li>
+              <li class="tool-chip">Image to WebP Converter</li>
             </ul>
           </article>
 
-          <article class="card">
-            <h3>PDF Tools (5)</h3>
-            <p>Local PDF processing with multi-file ordering, page thumbnails, custom splits, and downloadable output.</p>
-            <ul class="tool-list">
-              <li>Merge PDF</li>
-              <li>Split PDF</li>
-              <li>JPG to PDF</li>
-              <li>PDF Page Extractor</li>
-              <li>PDF Compressor</li>
+          <!-- 2. PDF Tools -->
+          <article class="category-card" data-category="pdf" data-keywords="pdf merge split jpg to pdf page extractor compressor document">
+            <div class="card-top">
+              <span class="card-icon is-purple" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                  <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                  <path d="M10 9H8M16 13H8M16 17H8"></path>
+                </svg>
+              </span>
+              <span class="tool-count">5 Tools</span>
+            </div>
+            <h3 class="card-title">PDF Tools</h3>
+            <p class="card-desc">Merge multiple PDFs in custom order, split page ranges, extract individual pages, and shrink PDF files locally.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">Merge PDF</li>
+              <li class="tool-chip">Split PDF</li>
+              <li class="tool-chip">JPG to PDF</li>
+              <li class="tool-chip">PDF Page Extractor</li>
+              <li class="tool-chip">PDF Compressor</li>
             </ul>
           </article>
 
-          <article class="card">
-            <h3>Text Tools (4)</h3>
-            <p>Instant writing and text-cleanup utilities with live metrics and one-tap copy.</p>
-            <ul class="tool-list">
-              <li>Word Counter</li>
-              <li>Character Counter</li>
-              <li>Case Converter</li>
-              <li>Remove Extra Spaces</li>
+          <!-- 3. Text Tools -->
+          <article class="category-card" data-category="text" data-keywords="word counter character counter case converter remove extra spaces whitespace">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                  <line x1="9" x2="15" y1="20" y2="20"></line>
+                  <line x1="12" x2="12" y1="4" y2="20"></line>
+                </svg>
+              </span>
+              <span class="tool-count">4 Tools</span>
+            </div>
+            <h3 class="card-title">Text Tools</h3>
+            <p class="card-desc">Count words and UTF-8 bytes, transform text casing, and clean messy whitespace in a single tap.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">Word Counter</li>
+              <li class="tool-chip">Character Counter</li>
+              <li class="tool-chip">Case Converter</li>
+              <li class="tool-chip">Remove Extra Spaces</li>
             </ul>
           </article>
 
-          <article class="card">
-            <h3>Calculators (4)</h3>
-            <p>Accurate everyday financial, health, and date calculations with clear visual breakdowns.</p>
-            <ul class="tool-list">
-              <li>Percentage Calculator</li>
-              <li>Age Calculator</li>
-              <li>BMI Calculator</li>
-              <li>GST Calculator</li>
+          <!-- 4. Calculators -->
+          <article class="category-card" data-category="calculator" data-keywords="percentage calculator age calculator bmi calculator gst tax health math">
+            <div class="card-top">
+              <span class="card-icon is-purple" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="16" height="20" x="4" y="2" rx="2"></rect>
+                  <line x1="8" x2="16" y1="6" y2="6"></line>
+                  <line x1="16" x2="16" y1="14" y2="18"></line>
+                  <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"></path>
+                </svg>
+              </span>
+              <span class="tool-count">4 Tools</span>
+            </div>
+            <h3 class="card-title">Calculators</h3>
+            <p class="card-desc">Run fast percentage breakdowns, exact age timelines, BMI health gauges, and GST tax calculations.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">Percentage Calculator</li>
+              <li class="tool-chip">Age Calculator</li>
+              <li class="tool-chip">BMI Calculator</li>
+              <li class="tool-chip">GST Calculator</li>
             </ul>
           </article>
 
-          <article class="card">
-            <h3>QR Code Tools (5)</h3>
-            <p>Instant scannable QR generation with custom foreground/background colors and high-res PNG downloads.</p>
-            <ul class="tool-list">
-              <li>URL QR Code Generator</li>
-              <li>Wi-Fi QR Code Generator</li>
-              <li>WhatsApp QR Code Generator</li>
-              <li>Text QR Code Generator</li>
-              <li>Email QR Code Generator</li>
+          <!-- 5. QR Code Tools -->
+          <article class="category-card" data-category="qr" data-keywords="qr code generator url wifi whatsapp text email barcode png">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="5" height="5" x="3" y="3" rx="1"></rect>
+                  <rect width="5" height="5" x="16" y="3" rx="1"></rect>
+                  <rect width="5" height="5" x="3" y="16" rx="1"></rect>
+                  <path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"></path>
+                </svg>
+              </span>
+              <span class="tool-count">5 Tools</span>
+            </div>
+            <h3 class="card-title">QR Code Tools</h3>
+            <p class="card-desc">Generate live scannable QR codes with custom foreground/background colors and high-resolution PNG downloads.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">URL QR Code Generator</li>
+              <li class="tool-chip">Wi-Fi QR Code Generator</li>
+              <li class="tool-chip">WhatsApp QR Code Generator</li>
+              <li class="tool-chip">Text QR Code Generator</li>
+              <li class="tool-chip">Email QR Code Generator</li>
             </ul>
           </article>
 
-          <article class="card">
-            <h3>Developer Tools (11)</h3>
-            <p>Fast formatting, validation, encoding, secure random generation, and live public DNS subdomain lookups.</p>
-            <ul class="tool-list">
-              <li>JSON Formatter, Validator &amp; Minifier</li>
-              <li>Base64 Encoder &amp; Decoder</li>
-              <li>UUID Generator &amp; API Key Generator</li>
-              <li>HTML Formatter &amp; JavaScript Formatter</li>
-              <li>URL Encoder and Decoder</li>
-              <li>Free Domain Finder (DNS-over-HTTPS)</li>
+          <!-- 6. Developer Tools -->
+          <article class="category-card" data-category="developer" data-keywords="json formatter validator minifier base64 encoder decoder uuid html url javascript domain api key generator">
+            <div class="card-top">
+              <span class="card-icon is-purple" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </span>
+              <span class="tool-count">11 Tools</span>
+            </div>
+            <h3 class="card-title">Developer Tools</h3>
+            <p class="card-desc">Format and validate JSON, HTML, and JS, encode Base64 or URLs, generate UUIDs/API keys, and check free domains.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">JSON Formatter</li>
+              <li class="tool-chip">JSON Validator</li>
+              <li class="tool-chip">JSON Minifier</li>
+              <li class="tool-chip">Base64 Encoder</li>
+              <li class="tool-chip">Base64 Decoder</li>
+              <li class="tool-chip">UUID Generator</li>
+              <li class="tool-chip">HTML Formatter</li>
+              <li class="tool-chip">URL Encoder &amp; Decoder</li>
+              <li class="tool-chip">JavaScript Formatter</li>
+              <li class="tool-chip">Free Domain Finder</li>
+              <li class="tool-chip">API Key Generator</li>
             </ul>
           </article>
 
-          <article class="card">
-            <h3>AI Tools (6)</h3>
-            <p>Connect your own optional secure HTTPS backend API (never embeds secret API keys in the app; provider usage costs may apply).</p>
-            <ul class="tool-list">
-              <li>AI Text Rewriter</li>
-              <li>AI Email Writer</li>
-              <li>AI Paragraph Generator</li>
-              <li>AI Text Summarizer</li>
-              <li>AI Grammar Checker</li>
-              <li>AI Social Media Caption Generator</li>
+          <!-- 7. AI Tools -->
+          <article class="category-card" data-category="ai" data-keywords="ai text rewriter email writer paragraph generator summarizer grammar checker social media caption gemini">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+                </svg>
+              </span>
+              <span class="tool-count">6 Tools</span>
+            </div>
+            <h3 class="card-title">AI Writing Tools</h3>
+            <p class="card-desc">Rewrite drafts, compose emails, summarize articles, proofread grammar, and craft social captions powered by Gemini AI.</p>
+            <ul class="tool-chips">
+              <li class="tool-chip">AI Text Rewriter</li>
+              <li class="tool-chip">AI Email Writer</li>
+              <li class="tool-chip">AI Paragraph Generator</li>
+              <li class="tool-chip">AI Text Summarizer</li>
+              <li class="tool-chip">AI Grammar Checker</li>
+              <li class="tool-chip">AI Social Media Caption Generator</li>
             </ul>
           </article>
+        </div>
+
+        <div id="emptyState" class="empty-state" role="status" aria-live="polite">
+          <h3>No matching tools found</h3>
+          <p id="emptyStateText">Try searching for PDF, compressor, QR, JSON, BMI, or AI rewriter.</p>
+          <button id="resetFiltersBtn" class="btn-reset" type="button">Show All 7 Categories</button>
         </div>
       </div>
     </section>
@@ -136,16 +346,147 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>&copy; ToolBoxHub. Local tools run on-device with no login required.</div>
+      <div class="footer-brand-row">
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">TB</span>
+          <span>ToolBoxHub</span>
+        </a>
+        <p class="footer-copy">&copy; 2026 ToolBoxHub. Modern utility suite designed for mobile, tablet, and desktop.</p>
+      </div>
       <div class="footer-links">
-        <a href="/about.html">About</a>
-        <a href="/contact.html">Contact</a>
-        <a href="/privacy.html">Privacy Policy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/sitemap.xml">Sitemap</a>
+        <a href="./about.html">About</a>
+        <a href="./contact.html">Contact</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./disclaimer.html">Disclaimer</a>
+        <a href="./sitemap.xml">Sitemap</a>
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeToggle = document.getElementById("themeToggle");
+      var themeToggleLabel = document.getElementById("themeToggleLabel");
+      var menuToggle = document.getElementById("menuToggle");
+      var mobileMenu = document.getElementById("mobileMenu");
+      var searchForm = document.getElementById("heroSearchForm");
+      var searchInput = document.getElementById("toolSearchInput");
+      var searchClearBtn = document.getElementById("searchClearBtn");
+      var filterPills = Array.prototype.slice.call(document.querySelectorAll(".filter-pill"));
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".category-card"));
+      var resultsCount = document.getElementById("resultsCount");
+      var emptyState = document.getElementById("emptyState");
+      var emptyStateText = document.getElementById("emptyStateText");
+      var resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+      var activeCategory = "all";
+
+      function syncThemeUi(theme) {
+        var isDark = theme === "dark";
+        root.setAttribute("data-theme", theme);
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeToggleLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
+      }
+
+      syncThemeUi(root.getAttribute("data-theme") || "light");
+
+      themeToggle.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        syncThemeUi(next);
+        try {
+          localStorage.setItem("toolboxhub_theme", next);
+        } catch (e) {}
+      });
+
+      menuToggle.addEventListener("click", function () {
+        var open = mobileMenu.classList.toggle("is-open");
+        menuToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      mobileMenu.addEventListener("click", function (event) {
+        if (event.target.tagName === "A") {
+          mobileMenu.classList.remove("is-open");
+          menuToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      function applyFilters() {
+        var query = searchInput.value.trim().toLowerCase();
+        searchClearBtn.classList.toggle("is-visible", query.length > 0);
+
+        var visibleCount = 0;
+
+        cards.forEach(function (card) {
+          var category = card.getAttribute("data-category");
+          var keywords = (card.getAttribute("data-keywords") || "").toLowerCase();
+          var title = card.querySelector(".card-title").textContent.toLowerCase();
+          var desc = card.querySelector(".card-desc").textContent.toLowerCase();
+          var chips = Array.prototype.slice.call(card.querySelectorAll(".tool-chip"));
+
+          var chipMatch = false;
+          chips.forEach(function (chip) {
+            var matched = query.length > 0 && chip.textContent.toLowerCase().indexOf(query) !== -1;
+            chip.classList.toggle("is-match", matched);
+            if (matched) chipMatch = true;
+          });
+
+          var matchesCategory = activeCategory === "all" || category === activeCategory;
+          var matchesQuery =
+            query.length === 0 ||
+            title.indexOf(query) !== -1 ||
+            desc.indexOf(query) !== -1 ||
+            keywords.indexOf(query) !== -1 ||
+            chipMatch;
+
+          var show = matchesCategory && matchesQuery;
+          card.classList.toggle("is-hidden", !show);
+          if (show) visibleCount += 1;
+        });
+
+        resultsCount.textContent = "Showing " + visibleCount + " of " + cards.length + " categories";
+        emptyState.classList.toggle("is-visible", visibleCount === 0);
+        if (visibleCount === 0 && query.length > 0) {
+          emptyStateText.textContent = 'No categories or tools matched "' + searchInput.value.trim() + '". Try PDF, Image, QR, JSON, or AI.';
+        }
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+
+      searchForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        applyFilters();
+        var section = document.getElementById("categories");
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      searchClearBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        applyFilters();
+        searchInput.focus();
+      });
+
+      filterPills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          activeCategory = pill.getAttribute("data-filter") || "all";
+          filterPills.forEach(function (btn) {
+            btn.classList.toggle("is-active", btn === pill);
+          });
+          applyFilters();
+        });
+      });
+
+      resetFiltersBtn.addEventListener("click", function () {
+        searchInput.value = "";
+        activeCategory = "all";
+        filterPills.forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-filter") === "all");
+        });
+        applyFilters();
+      });
+    })();
+  </script>
 </body>
 </html>

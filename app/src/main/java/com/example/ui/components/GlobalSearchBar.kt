@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
@@ -73,6 +74,8 @@ fun GlobalSearchHeader(
     onLogoClick: () -> Unit,
     onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier,
+    userDisplayName: String? = null,
+    onSignOut: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -113,16 +116,50 @@ fun GlobalSearchHeader(
                             .padding(vertical = 4.dp, horizontal = 2.dp)
                             .testTag("global_brand_logo"),
                     )
-                    IconButton(
-                        onClick = onToggleTheme,
-                        modifier = Modifier
-                            .defaultMinSize(48.dp, 48.dp)
-                            .testTag("global_theme_toggle"),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        Icon(
-                            imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                            contentDescription = if (isDarkTheme) "Switch to Light Mode" else "Switch to Dark Mode",
-                        )
+                        if (!userDisplayName.isNullOrBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            ) {
+                                Text(
+                                    text = userDisplayName.substringBefore(" ").take(14),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = onToggleTheme,
+                            modifier = Modifier
+                                .defaultMinSize(48.dp, 48.dp)
+                                .testTag("global_theme_toggle"),
+                        ) {
+                            Icon(
+                                imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = if (isDarkTheme) "Switch to Light Mode" else "Switch to Dark Mode",
+                            )
+                        }
+                        if (onSignOut != null) {
+                            IconButton(
+                                onClick = onSignOut,
+                                modifier = Modifier
+                                    .defaultMinSize(48.dp, 48.dp)
+                                    .testTag("global_sign_out_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                    contentDescription = "Sign out",
+                                )
+                            }
+                        }
                     }
                 }
 

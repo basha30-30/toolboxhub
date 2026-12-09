@@ -55,11 +55,12 @@ object Routes {
 fun ToolBoxNavHost(
     viewModel: ToolBoxViewModel,
     isDarkTheme: Boolean,
+    onSignOut: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val recentTools by viewModel.recentTools.collectAsStateWithLifecycle()
-    val aiBackendEndpoint by viewModel.aiBackendEndpoint.collectAsStateWithLifecycle()
+    val savedResultsState by viewModel.savedResultsState.collectAsStateWithLifecycle()
     var isSearchOverlayVisible by rememberSaveable { mutableStateOf(false) }
 
     val navigateHome: () -> Unit = {
@@ -81,10 +82,12 @@ fun ToolBoxNavHost(
             query = searchQuery,
             isExpanded = isSearchOverlayVisible,
             isDarkTheme = isDarkTheme,
+            userDisplayName = viewModel.userDisplayName,
             onQueryChange = viewModel::updateSearchQuery,
             onExpandedChange = { isSearchOverlayVisible = it },
             onLogoClick = navigateHome,
             onToggleTheme = { viewModel.toggleDarkMode(isDarkTheme) },
+            onSignOut = onSignOut,
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -97,6 +100,7 @@ fun ToolBoxNavHost(
                     HomeScreen(
                         searchQuery = searchQuery,
                         recentTools = recentTools,
+                        savedResultsState = savedResultsState,
                         isDarkTheme = isDarkTheme,
                         onSearchChange = viewModel::updateSearchQuery,
                         onToggleTheme = { viewModel.toggleDarkMode(isDarkTheme) },
@@ -113,6 +117,8 @@ fun ToolBoxNavHost(
                             isSearchOverlayVisible = false
                             navController.navigate(Routes.info(page))
                         },
+                        onToggleSavedResultPin = viewModel::toggleSavedResultPin,
+                        onDeleteSavedResult = viewModel::deleteSavedResult,
                     )
                 }
 
@@ -125,7 +131,7 @@ fun ToolBoxNavHost(
                     CategoryScreen(
                         category = category,
                         isDarkTheme = isDarkTheme,
-                        isAiBackendConnected = aiBackendEndpoint.isNotBlank(),
+                        isAiBackendConnected = true,
                         onBack = { navController.popBackStack() },
                         onToggleTheme = { viewModel.toggleDarkMode(isDarkTheme) },
                         onSelectCategory = { nextCat ->
